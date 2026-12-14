@@ -1,0 +1,176 @@
+
+openapi: 3.1.0
+
+info:
+  title: Student Management API
+  version: 1.0.0
+  description: >
+    Student management API with API Key Authentication
+    and Role-Based Authorization.
+
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local FastAPI server
+
+tags:
+  - name: Students
+    description: Student management operations
+
+paths:
+
+  /students:
+
+    get:
+      tags:
+        - Students
+      summary: Get all students
+      description: Any authenticated user can view all students.
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Students retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+              examples:
+                studentList:
+                  value:
+                    - id: 101
+                      name: Anika
+                      course: B.Tech CSE
+                    - id: 102
+                      name: Rahul
+                      course: B.Tech IT
+
+        "401":
+          description: Missing or invalid API key
+
+    post:
+      tags:
+        - Students
+      summary: Create a new student
+      description: Only authenticated administrators can create students.
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+            examples:
+              newStudent:
+                value:
+                  name: Prarthana
+                  course: B.Tech CSE
+
+      responses:
+        "201":
+          description: Student created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+              examples:
+                createdStudent:
+                  value:
+                    id: 103
+                    name: Prarthana
+                    course: B.Tech CSE
+
+        "401":
+          description: Missing or invalid API key
+
+        "403":
+          description: Admin privileges required
+
+        "422":
+          description: Invalid student input
+
+  /students/{student_id}:
+
+    get:
+      tags:
+        - Students
+      summary: Get student by ID
+      description: Any authenticated user can view a student by ID.
+      security:
+        - ApiKeyAuth: []
+
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          description: Unique student ID
+          schema:
+            type: integer
+            examples:
+              - 101
+
+      responses:
+        "200":
+          description: Student found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+        "401":
+          description: Missing or invalid API key
+
+        "404":
+          description: Student not found
+
+components:
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: >
+        Enter student123 for a regular user
+        or admin123 for an administrator.
+
+  schemas:
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+          examples:
+            - 101
+        name:
+          type: string
+          examples:
+            - Anika
+        course:
+          type: string
+          examples:
+            - B.Tech CSE
+      required:
+        - id
+        - name
+        - course
+
+    StudentInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          examples:
+            - Prarthana
+        course:
+          type: string
+          minLength: 1
+          examples:
+            - B.Tech CSE
+      required:
+        - name
+        - course

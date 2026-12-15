@@ -22,3 +22,7 @@ Thumbs.db
 
 # Test cache
 .pytest_cache/
+# Local document storage
+documents/uploads/
+documents/extracted/
+documents/metadata/
